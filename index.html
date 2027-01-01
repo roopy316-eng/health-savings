@@ -115,6 +115,35 @@ input[type=number],input[type=date],select{min-height:56px;padding:13px 14px;fon
  .day small{font-size:11px}
 }
 
+
+/* iPhone 11 Pro Max 홈 화면: 한 화면에 맞추고 메뉴 화면만 스크롤 */
+body.home-mode{overflow:hidden}
+body.home-mode main{height:100svh;min-height:0;overflow:hidden;padding:8px 13px 10px;display:flex;flex-direction:column;gap:8px}
+body.home-mode header{flex:0 0 58px;min-height:58px;padding:8px 15px}
+body.home-mode .home-section.card{margin:0;min-height:0}
+body.home-mode .home-section:first-of-type{flex:1 1 48%;display:flex;flex-direction:column;justify-content:center}
+body.home-mode .home-section:nth-of-type(2){flex:1 1 52%;display:flex;flex-direction:column;justify-content:center}
+body.home-mode .home-section .goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+body.home-mode .home-section .goal-card{padding:8px 10px}
+body.home-mode .home-section .goal-card .goal-name{font-size:13px}
+body.home-mode .home-section .goal-card .goal-number{font-size:21px}
+body.home-mode .home-section .goal-card .progress{height:7px;margin:5px 0 3px}
+body.home-mode .home-section .goal-card .goal-foot{font-size:11px}
+body.home-mode .home-section .form-row{gap:8px}
+body.home-mode .home-section .form-row>div{margin-top:6px!important}
+body.home-mode .home-section select,body.home-mode .home-section input[type=number],body.home-mode .home-section input[type=date]{min-height:45px;padding:8px 10px;font-size:17px}
+body.home-mode .home-section button#add{min-height:48px;padding:9px 12px;margin-top:9px!important}
+body.home-mode .home-section .muted{font-size:13px;margin:5px 0 0}
+body.home-mode>main>p{display:none}
+body:not(.home-mode) main{height:auto;min-height:100svh;overflow:visible}
+@media(max-height:780px){
+ body.home-mode main{gap:5px;padding-top:5px}
+ body.home-mode header{flex-basis:52px;min-height:52px}
+ body.home-mode .home-section .goal-card{padding:6px 8px}
+ body.home-mode .home-section .goal-card .goal-number{font-size:19px}
+ body.home-mode .home-section select,body.home-mode .home-section input[type=number],body.home-mode .home-section input[type=date]{min-height:40px}
+}
+
 </style>
 </head>
 <body>
@@ -206,6 +235,7 @@ $('menuToggle').addEventListener('click',()=>{
 });
 $('menuPanel').querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
  const page=b.dataset.page;
+ document.body.classList.toggle('home-mode',page==='home');
  $('menuPanel').classList.remove('open');
  $('menuToggle').setAttribute('aria-expanded','false');
  document.querySelectorAll('.menu-section').forEach(s=>s.classList.toggle('active',s.id===page));
@@ -263,7 +293,7 @@ $('restore').addEventListener('click',async()=>{
   const incoming=Array.isArray(parsed)?parsed:parsed.records;
   if(!Array.isArray(incoming)) throw new Error('백업 파일 형식이 올바르지 않습니다.');
   const allowed=['squat','pullup','chinup','neutral','legraise'];
-  const valid=incoming.every(r=>r&&typeof r==='object'&&allowed.includes(r.exercise||'squat')&&Number.isFinite(Number(r.count))&&Number(r.count)>0&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date));
+  const valid=incoming.every(r=>r&&typeof r==='object'&&allowed.includes(r.exercise||'squat')&&Number.isFinite(Number(r.count))&&Number(r.count)>0&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!Number.isNaN(Date.parse(r.date+'T00:00:00')));
   if(!valid) throw new Error('기록 내용이 올바르지 않습니다. 기존 기록은 변경되지 않았습니다.');
   if(!confirm('백업 파일의 '+incoming.length+'개 기록을 현재 앱 기록에 합치시겠습니까? 기존 기록은 삭제하지 않으며, 중복 ID는 한 번만 추가합니다.')) return;
   const ids=new Set(records.map(r=>String(r.id)));
