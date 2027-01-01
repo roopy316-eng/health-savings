@@ -348,6 +348,20 @@ $('nextMonth').addEventListener('click',()=>{calendarMonth=new Date(calendarMont
 $('allTab').addEventListener('click',()=>{currentMode='all';render(currentMode)});
 $('monthTab').addEventListener('click',()=>{currentMode='month';render(currentMode)});
 render();
+// 첫 실행 화면도 메뉴의 '홈'을 누른 상태와 동일하게 초기화
+function showHomeOnStartup(){
+ document.body.classList.add('home-mode');
+ $('menuPanel').classList.remove('open');
+ $('menuToggle').setAttribute('aria-expanded','false');
+ document.querySelectorAll('.home-section').forEach(section=>{section.style.display='block'});
+ document.querySelectorAll('.menu-section').forEach(section=>{section.classList.remove('active')});
+ window.scrollTo(0,0);
+}
+if(document.readyState==='loading'){
+ document.addEventListener('DOMContentLoaded',showHomeOnStartup,{once:true});
+}else{
+ showHomeOnStartup();
+}
 </script>
 </body>
 </html>
