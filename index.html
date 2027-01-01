@@ -11,32 +11,39 @@
 body{margin:0;background:#f5f8f6;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}
 main{max-width:620px;margin:auto;padding:22px 16px 40px}
 header{background:var(--green);color:white;padding:24px 20px;border-radius:22px}
-h1{margin:0;font-size:27px} header p{margin:7px 0 0;opacity:.9;font-size:14px}
+h1{margin:0;font-size:27px}header p{margin:7px 0 0;opacity:.9;font-size:14px}
 .card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:15px;box-shadow:0 3px 12px #173d2b0a}
 .label{font-size:13px;color:var(--muted);font-weight:650}
 .big{font-size:35px;font-weight:800;margin:7px 0}
 .progress{height:11px;background:#e7eee9;border-radius:20px;overflow:hidden;margin:12px 0 7px}
 .bar{height:100%;background:#2d9b6b;width:0%;border-radius:20px}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center}
-input{font:inherit}
-input[type=number],input[type=date]{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:17px;background:#fff;color:var(--ink)}
-button{border:0;border-radius:12px;padding:13px 16px;background:var(--green);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+input,select{font:inherit}
+input[type=number],input[type=date],select{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:16px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:12px;padding:12px 14px;background:var(--green);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
 button.secondary{background:var(--light);color:var(--green)}
 button.danger{background:#fff0ef;color:#b13c32}
-.entry{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}
+.entry{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);gap:12px}
 .entry:last-child{border-bottom:0}
 .muted{color:var(--muted);font-size:13px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
 .stat{background:#f5f8f6;border-radius:13px;padding:13px}
-.stat strong{display:block;font-size:22px;margin-top:5px}
-.tabs{display:flex;gap:8px;margin-top:14px}
-.tabs button{flex:1}
-.hidden{display:none}
+.stat strong{display:block;font-size:21px;margin-top:5px}
+.tabs{display:flex;gap:8px;margin-top:14px}.tabs button{flex:1}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:13px}
+.weekday{text-align:center;color:var(--muted);font-size:11px;padding:4px 0}
+.day{min-height:48px;padding:5px 1px;border-radius:10px;background:#f5f8f6;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px}
+.day.empty{background:transparent}.day.done{background:#dff2e7;color:#176b4d}.day.rest{background:#f0f2f1;color:#7d8983}.day.future{background:#fff;color:#b5beb9}.day.selected{outline:2px solid var(--green);outline-offset:1px}
+.day small{font-size:9px;line-height:1.1}.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:10px}
+.legend span{display:flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.dot.done{background:#2d9b6b}.dot.rest{background:#c7cfca}.dot.future{background:#edf0ee}
+.exercise-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.exercise-total{background:#f5f8f6;border-radius:12px;padding:11px}.exercise-total strong{display:block;margin-top:4px;font-size:18px}
+@media(max-width:360px){.day{min-height:42px}.day small{font-size:8px}.card{padding:15px}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>건강저축</h1><p>스쿼트 한 번 한 번, 건강으로 저축하기</p></header>
+<header><h1>건강저축</h1><p>운동 한 번 한 번, 건강으로 저축하기</p></header>
 <section class="card">
  <div class="label">누적 스쿼트</div>
  <div class="big"><span id="total">0</span><span style="font-size:17px;font-weight:600"> 회</span></div>
@@ -45,17 +52,45 @@ button.danger{background:#fff0ef;color:#b13c32}
 </section>
 <section class="card">
  <div class="row"><strong>오늘 기록하기</strong><span class="muted">여러 번 입력 가능</span></div>
- <div style="margin-top:13px"><label class="label" for="count">스쿼트 횟수</label><input id="count" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 50"></div>
+ <div style="margin-top:13px"><label class="label" for="exercise">운동 종류</label>
+ <select id="exercise">
+  <option value="squat">스쿼트</option>
+  <option value="pullup">턱걸이 · 풀업</option>
+  <option value="chinup">턱걸이 · 친업</option>
+  <option value="neutral">턱걸이 · 뉴트럴</option>
+  <option value="legraise">행잉 레그레이즈</option>
+ </select></div>
+ <div style="margin-top:10px"><label class="label" for="count">횟수</label><input id="count" type="number" min="1" step="1" inputmode="numeric" placeholder="예: 10"></div>
  <div style="margin-top:10px"><label class="label" for="date">기록 날짜</label><input id="date" type="date"></div>
  <button id="add" style="width:100%;margin-top:12px">기록 저장하기</button>
  <p class="muted" id="msg" aria-live="polite"></p>
 </section>
 <section class="card">
- <div class="row"><strong>상세 통계</strong><span class="muted">기록 기준</span></div>
+ <div class="row"><strong>월간 운동 달력</strong><span class="muted">운동 / 쉼 한눈에 보기</span></div>
+ <div class="row" style="margin-top:13px">
+  <button class="secondary" id="prevMonth" aria-label="이전 달">‹</button>
+  <strong id="monthTitle"></strong>
+  <button class="secondary" id="nextMonth" aria-label="다음 달">›</button>
+ </div>
+ <div class="calendar" id="calendar"></div>
+ <div class="legend muted">
+  <span><i class="dot done"></i>운동함</span><span><i class="dot rest"></i>쉼</span><span><i class="dot future"></i>예정</span>
+ </div>
+ <div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line)">
+  <strong id="selectedTitle">선택한 날짜</strong>
+  <div id="dayDetails" class="muted" style="margin-top:8px"></div>
+ </div>
+</section>
+<section class="card">
+ <div class="row"><strong>운동별 누적 기록</strong><span class="muted">전체 기간</span></div>
+ <div class="exercise-totals" id="exerciseTotals"></div>
+</section>
+<section class="card">
+ <div class="row"><strong>스쿼트 상세 통계</strong><span class="muted">기존 기록 포함</span></div>
  <div class="stats">
   <div class="stat"><span class="label">오늘</span><strong id="today">0회</strong></div>
   <div class="stat"><span class="label">이번 달</span><strong id="month">0회</strong></div>
-  <div class="stat"><span class="label">기록한 날</span><strong id="days">0일</strong></div>
+  <div class="stat"><span class="label">운동한 날</span><strong id="days">0일</strong></div>
   <div class="stat"><span class="label">최고 기록(하루)</span><strong id="best">0회</strong></div>
  </div>
  <div class="tabs"><button class="secondary" id="allTab">전체 기록</button><button class="secondary" id="monthTab">이번 달 기록</button></div>
@@ -65,29 +100,64 @@ button.danger{background:#fff0ef;color:#b13c32}
 </main>
 <script>
 const KEY='healthSavingsRecordsV1';
+const labels={squat:'스쿼트',pullup:'풀업',chinup:'친업',neutral:'뉴트럴',legraise:'행잉 레그레이즈'};
 let records=[];
 try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+records=records.map(r=>({...r,exercise:r.exercise||'squat'}));
 const $=id=>document.getElementById(id);
-const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('date').value=todayStr();
 const sum=a=>a.reduce((s,r)=>s+Number(r.count||0),0);
 const fmt=n=>Number(n).toLocaleString('ko-KR');
+const dateObj=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+let currentMode='all',calendarMonth=new Date(),selectedDate=todayStr();
+calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth(),1);
+function renderCalendar(){
+ const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate(),today=todayStr();
+ $('monthTitle').textContent=y+'년 '+(m+1)+'월';
+ const byDate={};records.forEach(r=>{byDate[r.date]=(byDate[r.date]||0)+Number(r.count||0)});
+ let html=['일','월','화','수','목','금','토'].map(d=>'<div class="weekday">'+d+'</div>').join('');
+ for(let i=0;i<first;i++)html+='<div class="day empty"></div>';
+ for(let d=1;d<=last;d++){
+  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  const future=key>today,done=!!byDate[key],state=future?'future':done?'done':'rest';
+  const sub=future?'':done?'운동':'쉼';
+  html+='<button class="day '+state+(key===selectedDate?' selected':'')+'" data-date="'+key+'"><span>'+d+'</span><small>'+sub+'</small></button>';
+ }
+ $('calendar').innerHTML=html;
+ $('calendar').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=b.dataset.date;renderCalendar();renderDayDetails()}));
+}
+function renderDayDetails(){
+ $('selectedTitle').textContent=selectedDate+' 기록';
+ const rows=records.filter(r=>r.date===selectedDate).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+ if(!rows.length){$('dayDetails').textContent=selectedDate>todayStr()?'아직 오지 않은 날짜야.':'기록이 없어 · 쉼';return}
+ $('dayDetails').innerHTML=rows.map(r=>'<div class="entry"><span>'+labels[r.exercise||'squat']+'</span><strong>'+fmt(r.count)+'회</strong></div>').join('');
+}
 function render(mode='all'){
- const total=sum(records),goal=Math.floor(total/1000)*1000+1000,progress=(total%1000)/10;
+ const squat=records.filter(r=>(r.exercise||'squat')==='squat');
+ const total=sum(squat),goal=Math.floor(total/1000)*1000+1000,progress=(total%1000)/10;
  $('total').textContent=fmt(total);$('bar').style.width=progress+'%';
- $('goalText').textContent=`다음 목표까지 ${fmt(goal-total)}회`; $('percent').textContent=Math.floor(progress)+'%';
- const today=todayStr(),month=today.slice(0,7);
- const todayRows=records.filter(r=>r.date===today),monthRows=records.filter(r=>r.date.startsWith(month));
- const byDay={};records.forEach(r=>byDay[r.date]=(byDay[r.date]||0)+Number(r.count));
+ $('goalText').textContent='다음 목표까지 '+fmt(goal-total)+'회';$('percent').textContent=Math.floor(progress)+'%';
+ const today=todayStr(),month=today.slice(0,7),todayRows=squat.filter(r=>r.date===today),monthRows=squat.filter(r=>r.date.startsWith(month));
+ const byDay={};squat.forEach(r=>byDay[r.date]=(byDay[r.date]||0)+Number(r.count||0));
  $('today').textContent=fmt(sum(todayRows))+'회';$('month').textContent=fmt(sum(monthRows))+'회';
  $('days').textContent=Object.keys(byDay).length+'일';$('best').textContent=fmt(Math.max(0,...Object.values(byDay)))+'회';
- const shown=records.filter(r=>mode==='all'||r.date.startsWith(month)).slice().sort((a,b)=>b.createdAt-a.createdAt);
- $('entries').innerHTML=shown.length?shown.map(r=>`<div class="entry"><div><strong>${fmt(r.count)}회</strong><div class="muted">${r.date} · ${new Date(r.createdAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</div></div><button class="danger" data-id="${r.id}" style="padding:8px 11px">삭제</button></div>`).join(''):'<p class="muted">아직 기록이 없어. 첫 기록을 남겨봐!</p>';
+ $('exerciseTotals').innerHTML=Object.keys(labels).map(k=>'<div class="exercise-total"><span class="label">'+labels[k]+'</span><strong>'+fmt(sum(records.filter(r=>(r.exercise||'squat')===k)))+'회</strong></div>').join('');
+ const shown=records.filter(r=>mode==='all'||r.date.startsWith(month)).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ $('entries').innerHTML=shown.length?shown.map(r=>'<div class="entry"><div><strong>'+labels[r.exercise||'squat']+' · '+fmt(r.count)+'회</strong><div class="muted">'+r.date+' · '+(r.createdAt?new Date(r.createdAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'기존 기록')+'</div></div><button class="danger" data-id="'+r.id+'" style="padding:8px 11px">삭제</button></div>').join(''):'<p class="muted">아직 기록이 없어. 첫 기록을 남겨봐!</p>';
  $('entries').querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{if(confirm('이 기록을 삭제할까?')){records=records.filter(r=>r.id!==b.dataset.id);save()}}));
+ renderCalendar();renderDayDetails();
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(records));render(currentMode)}
-let currentMode='all';
-$('add').addEventListener('click',()=>{const count=Math.floor(Number($('count').value)),date=$('date').value;if(!Number.isFinite(count)||count<1){$('msg').textContent='1회 이상의 숫자를 입력해 줘.';return}if(!date){$('msg').textContent='날짜를 선택해 줘.';return}records.push({id:String(Date.now())+Math.random().toString(16).slice(2),count,date,createdAt:Date.now()});$('count').value='';$('msg').textContent='기록을 저장했어!';save()});
+$('add').addEventListener('click',()=>{
+ const count=Math.floor(Number($('count').value)),date=$('date').value,exercise=$('exercise').value;
+ if(!Number.isFinite(count)||count<1){$('msg').textContent='1회 이상의 숫자를 입력해 줘.';return}
+ if(!date){$('msg').textContent='날짜를 선택해 줘.';return}
+ records.push({id:String(Date.now())+Math.random().toString(16).slice(2),exercise,count,date,createdAt:Date.now()});
+ $('count').value='';$('msg').textContent='기록을 저장했어!';selectedDate=date;calendarMonth=new Date(dateObj(date).getFullYear(),dateObj(date).getMonth(),1);save();
+});
+$('prevMonth').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar()});
+$('nextMonth').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar()});
 $('allTab').addEventListener('click',()=>{currentMode='all';render(currentMode)});
 $('monthTab').addEventListener('click',()=>{currentMode='month';render(currentMode)});
 render();
