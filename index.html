@@ -116,37 +116,46 @@ input[type=number],input[type=date],select{min-height:56px;padding:13px 14px;fon
 }
 
 
-/* iPhone 11 Pro Max 홈 화면: 한 화면에 맞추고 메뉴 화면만 스크롤 */
+/* iPhone 11 Pro Max 홈 화면: 첫 실행부터 큰 글씨로 한 화면에 표시 */
 body.home-mode{overflow:hidden}
-body.home-mode main{height:100svh;min-height:0;overflow:hidden;padding:8px 13px 10px;display:flex;flex-direction:column;gap:8px}
-body.home-mode header{flex:0 0 58px;min-height:58px;padding:8px 15px}
-body.home-mode .home-section.card{margin:0;min-height:0}
-body.home-mode .home-section:first-of-type{flex:1 1 48%;display:flex;flex-direction:column;justify-content:center}
-body.home-mode .home-section:nth-of-type(2){flex:1 1 52%;display:flex;flex-direction:column;justify-content:center}
-body.home-mode .home-section .goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
-body.home-mode .home-section .goal-card{padding:8px 10px}
-body.home-mode .home-section .goal-card .goal-name{font-size:13px}
-body.home-mode .home-section .goal-card .goal-number{font-size:21px}
-body.home-mode .home-section .goal-card .progress{height:7px;margin:5px 0 3px}
-body.home-mode .home-section .goal-card .goal-foot{font-size:11px}
-body.home-mode .home-section .form-row{gap:8px}
-body.home-mode .home-section .form-row>div{margin-top:6px!important}
-body.home-mode .home-section select,body.home-mode .home-section input[type=number],body.home-mode .home-section input[type=date]{min-height:45px;padding:8px 10px;font-size:17px}
-body.home-mode .home-section button#add{min-height:48px;padding:9px 12px;margin-top:9px!important}
-body.home-mode .home-section .muted{font-size:13px;margin:5px 0 0}
+body.home-mode main{height:100dvh;height:100svh;min-height:0;overflow:hidden;padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+body.home-mode header{flex:0 0 64px;min-height:64px;padding:10px 16px}
+body.home-mode h1{font-size:29px}
+body.home-mode .menu-toggle{width:54px;height:52px;font-size:31px}
+body.home-mode .home-section.card{margin:0;min-height:0;overflow:hidden;padding:16px}
+body.home-mode .home-section:first-of-type{flex:1.1 1 0;display:flex;flex-direction:column;justify-content:center}
+body.home-mode .home-section:nth-of-type(2){flex:1 1 0;display:flex;flex-direction:column;justify-content:center}
+body.home-mode .home-section>.row strong{font-size:19px}
+body.home-mode .home-section .goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+body.home-mode .home-section .goal-card{padding:12px 11px}
+body.home-mode .home-section .goal-card .goal-name{font-size:16px;line-height:1.35}
+body.home-mode .home-section .goal-card .goal-number{font-size:26px;line-height:1.2}
+body.home-mode .home-section .goal-card .progress{height:9px;margin:8px 0 5px}
+body.home-mode .home-section .goal-card .goal-foot{font-size:13px;line-height:1.3}
+body.home-mode .home-section .label{font-size:17px;line-height:1.35}
+body.home-mode .home-section .form-row{gap:10px}
+body.home-mode .home-section .form-row>div{margin-top:9px!important}
+body.home-mode .home-section select,body.home-mode .home-section input[type=number],body.home-mode .home-section input[type=date]{min-height:56px;padding:11px 12px;font-size:19px}
+body.home-mode .home-section button#add{min-height:58px;padding:12px 14px;font-size:19px;margin-top:12px!important}
+body.home-mode .home-section .muted{font-size:14px;line-height:1.35;margin:6px 0 0}
 body.home-mode>main>p{display:none}
 body:not(.home-mode) main{height:auto;min-height:100svh;overflow:visible}
-@media(max-height:780px){
- body.home-mode main{gap:5px;padding-top:5px}
- body.home-mode header{flex-basis:52px;min-height:52px}
- body.home-mode .home-section .goal-card{padding:6px 8px}
- body.home-mode .home-section .goal-card .goal-number{font-size:19px}
- body.home-mode .home-section select,body.home-mode .home-section input[type=number],body.home-mode .home-section input[type=date]{min-height:40px}
+@media(max-height:760px){
+ body.home-mode main{gap:6px;padding-top:6px}
+ body.home-mode header{flex-basis:56px;min-height:56px}
+ body.home-mode .home-section.card{padding:11px}
+ body.home-mode .home-section .goal-grid{gap:7px;margin-top:8px}
+ body.home-mode .home-section .goal-card{padding:8px}
+ body.home-mode .home-section .goal-card .goal-name{font-size:14px}
+ body.home-mode .home-section .goal-card .goal-number{font-size:22px}
+ body.home-mode .home-section .label{font-size:15px}
+ body.home-mode .home-section select,body.home-mode .home-section input[type=number],body.home-mode .home-section input[type=date]{min-height:48px;font-size:17px}
+ body.home-mode .home-section button#add{min-height:50px;font-size:17px}
 }
 
 </style>
 </head>
-<body>
+<body class="home-mode">
 <main>
 <header><h1>건강저축</h1><button class="menu-toggle" id="menuToggle" aria-label="메뉴 열기" aria-expanded="false">☰</button></header>
 <nav class="menu-panel" id="menuPanel" aria-label="앱 메뉴">
