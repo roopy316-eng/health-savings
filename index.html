@@ -126,7 +126,7 @@ button.danger{background:#fff0ef;color:#b13c32}
 </section>
 <section class="card menu-section" id="backupSection">
  <div class="row"><strong>기록 백업 및 복구</strong><span class="muted">파일로 안전하게 보관</span></div>
- <p class="muted">현재 운동 기록을 백업하거나, 저장해 둔 백업 파일에서 기록을 복구할 수 있어요.</p>
+ <p class="muted">현재 운동 기록을 백업하거나, 저장해 둔 백업 파일에서 기록을 복구할 수 있습니다.</p>
  <button id="backup" style="width:100%">백업 파일 만들기</button>
  <p class="muted" id="backupMsg" aria-live="polite"></p>
  <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
@@ -183,7 +183,7 @@ function renderCalendar(){
 function renderDayDetails(){
  $('selectedTitle').textContent=selectedDate+' 기록';
  const rows=records.filter(r=>r.date===selectedDate).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
- if(!rows.length){$('dayDetails').textContent=selectedDate>todayStr()?'아직 오지 않은 날짜야.':'기록이 없어 · 쉼';return}
+ if(!rows.length){$('dayDetails').textContent=selectedDate>todayStr()?'아직 오지 않은 날짜입니다.':'기록이 없습니다 · 쉼';return}
  $('dayDetails').innerHTML=rows.map(r=>'<div class="entry"><span>'+labels[r.exercise||'squat']+'</span><strong>'+fmt(r.count)+'회</strong></div>').join('');
 }
 function render(mode='all'){
@@ -196,23 +196,23 @@ function render(mode='all'){
  $('days').textContent=Object.keys(byDay).length+'일';$('best').textContent=fmt(Math.max(0,...Object.values(byDay)))+'회';
  $('exerciseTotals').innerHTML=Object.keys(labels).map(k=>'<div class="exercise-total"><span class="label">'+labels[k]+'</span><strong>'+fmt(sum(records.filter(r=>(r.exercise||'squat')===k)))+'회</strong></div>').join('');
  const shown=records.filter(r=>mode==='all'||r.date.startsWith(month)).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
- $('entries').innerHTML=shown.length?shown.map(r=>'<div class="entry"><div><strong>'+labels[r.exercise||'squat']+' · '+fmt(r.count)+'회</strong><div class="muted">'+r.date+' · '+(r.createdAt?new Date(r.createdAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'기존 기록')+'</div></div><button class="danger" data-id="'+r.id+'" style="padding:8px 11px">삭제</button></div>').join(''):'<p class="muted">아직 기록이 없어. 첫 기록을 남겨봐!</p>';
- $('entries').querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{if(confirm('이 기록을 삭제할까?')){records=records.filter(r=>r.id!==b.dataset.id);save()}}));
+ $('entries').innerHTML=shown.length?shown.map(r=>'<div class="entry"><div><strong>'+labels[r.exercise||'squat']+' · '+fmt(r.count)+'회</strong><div class="muted">'+r.date+' · '+(r.createdAt?new Date(r.createdAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'기존 기록')+'</div></div><button class="danger" data-id="'+r.id+'" style="padding:8px 11px">삭제</button></div>').join(''):'<p class="muted">아직 기록이 없습니다. 첫 기록을 남겨 보세요!</p>';
+ $('entries').querySelectorAll('[data-id]').forEach(b=>b.addEventListener('click',()=>{if(confirm('이 기록을 삭제하시겠습니까?')){records=records.filter(r=>r.id!==b.dataset.id);save()}}));
  renderCalendar();renderDayDetails();
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(records));render(currentMode)}
 
 $('restore').addEventListener('click',async()=>{
  const file=$('restoreFile').files[0];
- if(!file){$('restoreMsg').textContent='먼저 카카오톡이나 파일 앱에 저장한 백업 JSON 파일을 선택해 줘.';return}
+ if(!file){$('restoreMsg').textContent='먼저 카카오톡이나 파일 앱에 저장한 백업 JSON 파일을 선택해 주세요.';return}
  try{
   const parsed=JSON.parse(await file.text());
   const incoming=Array.isArray(parsed)?parsed:parsed.records;
-  if(!Array.isArray(incoming)) throw new Error('백업 파일 형식이 올바르지 않아.');
+  if(!Array.isArray(incoming)) throw new Error('백업 파일 형식이 올바르지 않습니다.');
   const allowed=['squat','pullup','chinup','neutral','legraise'];
   const valid=incoming.every(r=>r&&typeof r==='object'&&allowed.includes(r.exercise||'squat')&&Number.isFinite(Number(r.count))&&Number(r.count)>0&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date));
-  if(!valid) throw new Error('기록 내용이 올바르지 않아. 기존 기록은 변경하지 않았어.');
-  if(!confirm('백업 파일의 '+incoming.length+'개 기록을 현재 앱 기록에 합칠까? 기존 기록은 삭제하지 않고 중복 ID는 한 번만 추가해.')) return;
+  if(!valid) throw new Error('기록 내용이 올바르지 않습니다. 기존 기록은 변경되지 않았습니다.');
+  if(!confirm('백업 파일의 '+incoming.length+'개 기록을 현재 앱 기록에 합치시겠습니까? 기존 기록은 삭제하지 않으며, 중복 ID는 한 번만 추가합니다.')) return;
   const ids=new Set(records.map(r=>String(r.id)));
   let added=0;
   incoming.forEach(r=>{
@@ -221,35 +221,35 @@ $('restore').addEventListener('click',async()=>{
   });
   localStorage.setItem(KEY,JSON.stringify(records));
   render(currentMode);
-  $('restoreMsg').textContent='복구 완료! '+added+'개 기록을 추가했어. 기존 기록은 보존했어.';
- }catch(e){$('restoreMsg').textContent=e.message||'파일을 읽지 못했어. 기존 기록은 변경하지 않았어.'}
+  $('restoreMsg').textContent='복구가 완료되었습니다. '+added+'개 기록을 추가했으며, 기존 기록은 보존되었습니다.';
+ }catch(e){$('restoreMsg').textContent=e.message||'파일을 읽지 못했습니다. 기존 기록은 변경되지 않았습니다.'}
 });
 $('backup').addEventListener('click',async()=>{
- if(!records.length){$('backupMsg').textContent='이 앱에 저장된 기록이 없어. 다른 앱의 기록은 여기서 가져오지 않아.';return}
+ if(!records.length){$('backupMsg').textContent='이 앱에 저장된 기록이 없습니다. 다른 앱의 기록은 여기에서 가져오지 않습니다.';return}
  const payload={app:'health-savings',version:1,exportedAt:new Date().toISOString(),records};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const file=new File([blob],'health-savings-backup-'+todayStr()+'.json',{type:'application/json'});
  try{
   if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
    await navigator.share({files:[file],title:'건강저축 기록 백업'});
-   $('backupMsg').textContent='공유 화면이 열렸어. 파일 앱에 저장을 선택해 줘.';
+   $('backupMsg').textContent='공유 화면이 열렸습니다. 파일 앱에 저장을 선택해 주세요.';
    return;
   }
- }catch(e){if(e.name==='AbortError'){$('backupMsg').textContent='백업을 취소했어.';return}}
+ }catch(e){if(e.name==='AbortError'){$('backupMsg').textContent='백업을 취소했습니다.';return}}
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
  a.href=url;
  a.download=file.name;
  document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
- $('backupMsg').textContent='백업 파일 저장을 시작했어. 파일 앱에서 확인해 줘.';
+ $('backupMsg').textContent='백업 파일 저장을 시작했습니다. 파일 앱에서 확인해 주세요.';
 });
 $('add').addEventListener('click',()=>{
  const count=Math.floor(Number($('count').value)),date=$('date').value,exercise=$('exercise').value;
- if(!Number.isFinite(count)||count<1){$('msg').textContent='1회 이상의 숫자를 입력해 줘.';return}
- if(!date){$('msg').textContent='날짜를 선택해 줘.';return}
+ if(!Number.isFinite(count)||count<1){$('msg').textContent='1회 이상의 숫자를 입력해 주세요.';return}
+ if(!date){$('msg').textContent='날짜를 선택해 주세요.';return}
  records.push({id:String(Date.now())+Math.random().toString(16).slice(2),exercise,count,date,createdAt:Date.now()});
- $('count').value='';$('msg').textContent='기록을 저장했어!';selectedDate=date;calendarMonth=new Date(dateObj(date).getFullYear(),dateObj(date).getMonth(),1);save();
+ $('count').value='';$('msg').textContent='기록을 저장했습니다!';selectedDate=date;calendarMonth=new Date(dateObj(date).getFullYear(),dateObj(date).getMonth(),1);save();
 });
 $('prevMonth').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar()});
 $('nextMonth').addEventListener('click',()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar()});
