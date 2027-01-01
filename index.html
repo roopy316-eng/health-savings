@@ -99,7 +99,8 @@ button.danger{background:#fff0ef;color:#b13c32}
 </main>
 <script>
 const KEY='healthSavingsRecordsV1';
-const labels={squat:'스쿼트',pullup:'풀업',chinup:'친업',neutral:'뉴트럴',legraise:'행잉 레그레이즈'};\nconst goals={squat:1000,pullup:100,chinup:200,neutral:200,legraise:1000};
+const labels={squat:'스쿼트',pullup:'풀업',chinup:'친업',neutral:'뉴트럴',legraise:'행잉 레그레이즈'};
+const goals={squat:1000,pullup:100,chinup:200,neutral:200,legraise:1000};
 let records=[];
 try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
 records=records.map(r=>({...r,exercise:r.exercise||'squat'}));
