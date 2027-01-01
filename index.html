@@ -117,14 +117,14 @@ input[type=number],input[type=date],select{min-height:56px;padding:13px 14px;fon
 
 
 /* iPhone 11 Pro Max 홈 화면: 첫 실행부터 큰 글씨로 한 화면에 표시 */
-body.home-mode{overflow:hidden}
-body.home-mode main{height:100dvh;height:100svh;min-height:0;overflow:hidden;padding:10px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+body.home-mode{overflow:auto}
+body.home-mode main{height:auto;min-height:100svh;overflow:visible;padding:10px 14px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 body.home-mode header{flex:0 0 64px;min-height:64px;padding:10px 16px}
 body.home-mode h1{font-size:29px}
 body.home-mode .menu-toggle{width:54px;height:52px;font-size:31px}
-body.home-mode .home-section.card{margin:0;min-height:0;overflow:hidden;padding:16px}
-body.home-mode .home-section:first-of-type{flex:1.1 1 0;display:flex;flex-direction:column;justify-content:center}
-body.home-mode .home-section:nth-of-type(2){flex:1 1 0;display:flex;flex-direction:column;justify-content:center}
+body.home-mode .home-section.card{margin:0;min-height:0;overflow:visible;padding:16px;flex:0 0 auto}
+body.home-mode .home-section:first-of-type{display:flex;flex-direction:column;justify-content:flex-start}
+body.home-mode .home-section:nth-of-type(2){display:flex;flex-direction:column;justify-content:flex-start}
 body.home-mode .home-section>.row strong{font-size:19px}
 body.home-mode .home-section .goal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 body.home-mode .home-section .goal-card{padding:12px 11px}
