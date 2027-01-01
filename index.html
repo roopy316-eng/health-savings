@@ -38,6 +38,7 @@ button.danger{background:#fff0ef;color:#b13c32}
 .legend span{display:flex;align-items:center;gap:5px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}.dot.done{background:#2d9b6b}.dot.rest{background:#c7cfca}.dot.future{background:#edf0ee}
 .exercise-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .exercise-total{background:#f5f8f6;border-radius:12px;padding:11px}.exercise-total strong{display:block;margin-top:4px;font-size:18px}
+.goal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.goal-card{background:#f5f8f6;border-radius:13px;padding:13px}.goal-card .goal-name{font-size:13px;color:var(--muted);font-weight:700}.goal-card .goal-number{font-size:23px;font-weight:800;margin-top:5px}.goal-card .progress{height:9px;margin:9px 0 6px}.goal-card .goal-foot{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted)}
 @media(max-width:360px){.day{min-height:42px}.day small{font-size:8px}.card{padding:15px}}
 </style>
 </head>
@@ -45,10 +46,8 @@ button.danger{background:#fff0ef;color:#b13c32}
 <main>
 <header><h1>건강저축</h1><p>운동 한 번 한 번, 건강으로 저축하기</p></header>
 <section class="card">
- <div class="label">누적 스쿼트</div>
- <div class="big"><span id="total">0</span><span style="font-size:17px;font-weight:600"> 회</span></div>
- <div class="progress"><div class="bar" id="bar"></div></div>
- <div class="row muted"><span id="goalText">다음 목표까지 1,000회</span><span id="percent">0%</span></div>
+ <div class="row"><strong>운동별 목표 달성</strong><span class="muted">누적 횟수 / 목표</span></div>
+ <div class="goal-grid" id="goalCards"></div>
 </section>
 <section class="card">
  <div class="row"><strong>오늘 기록하기</strong><span class="muted">여러 번 입력 가능</span></div>
@@ -100,7 +99,7 @@ button.danger{background:#fff0ef;color:#b13c32}
 </main>
 <script>
 const KEY='healthSavingsRecordsV1';
-const labels={squat:'스쿼트',pullup:'풀업',chinup:'친업',neutral:'뉴트럴',legraise:'행잉 레그레이즈'};
+const labels={squat:'스쿼트',pullup:'풀업',chinup:'친업',neutral:'뉴트럴',legraise:'행잉 레그레이즈'};\nconst goals={squat:1000,pullup:100,chinup:200,neutral:200,legraise:1000};
 let records=[];
 try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
 records=records.map(r=>({...r,exercise:r.exercise||'squat'}));
@@ -134,10 +133,9 @@ function renderDayDetails(){
  $('dayDetails').innerHTML=rows.map(r=>'<div class="entry"><span>'+labels[r.exercise||'squat']+'</span><strong>'+fmt(r.count)+'회</strong></div>').join('');
 }
 function render(mode='all'){
+ const totals={};Object.keys(labels).forEach(k=>totals[k]=sum(records.filter(r=>(r.exercise||'squat')===k)));
+ $('goalCards').innerHTML=Object.keys(labels).map(k=>{const total=totals[k],goal=goals[k],pct=Math.min(100,total/goal*100),remain=Math.max(0,goal-total);return '<div class="goal-card"><div class="goal-name">'+labels[k]+' · 목표 '+fmt(goal)+'회</div><div class="goal-number">'+fmt(total)+'회</div><div class="progress"><div class="bar" style="width:'+pct+'%"></div></div><div class="goal-foot"><span>'+(remain?'목표까지 '+fmt(remain)+'회':'목표 달성!')+'</span><strong>'+Math.floor(pct)+'%</strong></div></div>'}).join('');
  const squat=records.filter(r=>(r.exercise||'squat')==='squat');
- const total=sum(squat),goal=Math.floor(total/1000)*1000+1000,progress=(total%1000)/10;
- $('total').textContent=fmt(total);$('bar').style.width=progress+'%';
- $('goalText').textContent='다음 목표까지 '+fmt(goal-total)+'회';$('percent').textContent=Math.floor(progress)+'%';
  const today=todayStr(),month=today.slice(0,7),todayRows=squat.filter(r=>r.date===today),monthRows=squat.filter(r=>r.date.startsWith(month));
  const byDay={};squat.forEach(r=>byDay[r.date]=(byDay[r.date]||0)+Number(r.count||0));
  $('today').textContent=fmt(sum(todayRows))+'회';$('month').textContent=fmt(sum(monthRows))+'회';
