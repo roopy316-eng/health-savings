@@ -95,6 +95,12 @@ button.danger{background:#fff0ef;color:#b13c32}
  <div class="tabs"><button class="secondary" id="allTab">전체 기록</button><button class="secondary" id="monthTab">이번 달 기록</button></div>
  <div id="entries" style="margin-top:10px"></div>
 </section>
+<section class="card">
+ <div class="row"><strong>기록 백업</strong><span class="muted">파일로 안전하게 보관</span></div>
+ <p class="muted">현재 운동 기록을 백업 파일로 저장할 수 있어요.</p>
+ <button id="backup" style="width:100%">백업 파일 만들기</button>
+ <p class="muted" id="backupMsg" aria-live="polite"></p>
+</section>
 <p class="muted" style="text-align:center;margin-top:18px">기록은 이 기기의 브라우저에 저장돼요.</p>
 </main>
 <script>
@@ -148,6 +154,17 @@ function render(mode='all'){
  renderCalendar();renderDayDetails();
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(records));render(currentMode)}
+$('backup').addEventListener('click',()=>{
+ const payload={app:'health-savings',version:1,exportedAt:new Date().toISOString(),records};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='health-savings-backup-'+todayStr()+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+ $('backupMsg').textContent='백업 파일 저장을 시작했어. 파일 앱의 다운로드 폴더에서 확인해 줘.';
+});
 $('add').addEventListener('click',()=>{
  const count=Math.floor(Number($('count').value)),date=$('date').value,exercise=$('exercise').value;
  if(!Number.isFinite(count)||count<1){$('msg').textContent='1회 이상의 숫자를 입력해 줘.';return}
