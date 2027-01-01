@@ -96,10 +96,15 @@ button.danger{background:#fff0ef;color:#b13c32}
  <div id="entries" style="margin-top:10px"></div>
 </section>
 <section class="card">
- <div class="row"><strong>기록 백업</strong><span class="muted">파일로 안전하게 보관</span></div>
- <p class="muted">현재 운동 기록을 백업 파일로 저장할 수 있어요.</p>
+ <div class="row"><strong>기록 백업 및 복구</strong><span class="muted">파일로 안전하게 보관</span></div>
+ <p class="muted">현재 운동 기록을 백업하거나, 저장해 둔 백업 파일에서 기록을 복구할 수 있어요.</p>
  <button id="backup" style="width:100%">백업 파일 만들기</button>
  <p class="muted" id="backupMsg" aria-live="polite"></p>
+ <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px">
+  <input id="restoreFile" type="file" accept=".json,application/json" style="width:100%;font-size:14px">
+  <button id="restore" class="secondary" style="width:100%;margin-top:10px">백업 파일에서 기록 복구하기</button>
+  <p class="muted" id="restoreMsg" aria-live="polite"></p>
+ </div>
 </section>
 <p class="muted" style="text-align:center;margin-top:18px">기록은 이 기기의 브라우저에 저장돼요.</p>
 </main>
@@ -154,6 +159,29 @@ function render(mode='all'){
  renderCalendar();renderDayDetails();
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(records));render(currentMode)}
+
+$('restore').addEventListener('click',async()=>{
+ const file=$('restoreFile').files[0];
+ if(!file){$('restoreMsg').textContent='먼저 카카오톡이나 파일 앱에 저장한 백업 JSON 파일을 선택해 줘.';return}
+ try{
+  const parsed=JSON.parse(await file.text());
+  const incoming=Array.isArray(parsed)?parsed:parsed.records;
+  if(!Array.isArray(incoming)) throw new Error('백업 파일 형식이 올바르지 않아.');
+  const allowed=['squat','pullup','chinup','neutral','legraise'];
+  const valid=incoming.every(r=>r&&typeof r==='object'&&allowed.includes(r.exercise||'squat')&&Number.isFinite(Number(r.count))&&Number(r.count)>0&&/^\\d{4}-\\d{2}-\\d{2}$/.test(r.date));
+  if(!valid) throw new Error('기록 내용이 올바르지 않아. 기존 기록은 변경하지 않았어.');
+  if(!confirm('백업 파일의 '+incoming.length+'개 기록을 현재 앱 기록에 합칠까? 기존 기록은 삭제하지 않고 중복 ID는 한 번만 추가해.')) return;
+  const ids=new Set(records.map(r=>String(r.id)));
+  let added=0;
+  incoming.forEach(r=>{
+   const item={...r,exercise:r.exercise||'squat',count:Number(r.count),id:String(r.id||('restored-'+Date.now()+'-'+Math.random().toString(16).slice(2)))};
+   if(!ids.has(item.id)){records.push(item);ids.add(item.id);added++}
+  });
+  localStorage.setItem(KEY,JSON.stringify(records));
+  render(currentMode);
+  $('restoreMsg').textContent='복구 완료! '+added+'개 기록을 추가했어. 기존 기록은 보존했어.';
+ }catch(e){$('restoreMsg').textContent=e.message||'파일을 읽지 못했어. 기존 기록은 변경하지 않았어.'}
+});
 $('backup').addEventListener('click',async()=>{
  if(!records.length){$('backupMsg').textContent='이 앱에 저장된 기록이 없어. 다른 앱의 기록은 여기서 가져오지 않아.';return}
  const payload={app:'health-savings',version:1,exportedAt:new Date().toISOString(),records};
